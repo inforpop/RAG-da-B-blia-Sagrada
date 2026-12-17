@@ -1,0 +1,12 @@
+{
+  "name": "RAG da Bíblia Sagrada — Clássico x Quântico",
+  "description": "Consulta à Bíblia Sagrada com RAG em Python/Flask, com abas de Computação Clássica e Computação Quântica. Autor: Pedro Paulo Ribeiro (www.inforpop.com).",
+  "repository": "https://github.com/inforpop/RAG-Biblia-Sagrada",
+  "keywords": ["python", "flask", "rag", "biblia", "quantum", "grover"],
+  "env": {
+    "ANTHROPIC_API_KEY": {"description": "Opcional: chave da API do Claude para respostas geradas.", "required": false},
+    "ANTHROPIC_MODEL": {"description": "Modelo do Claude", "value": "claude-sonnet-5-5", "required": false},
+    "N_QUBITS": {"description": "Qubits por estado na aba quântica", "value": "4", "required": false}
+  },
+  "buildpacks": [{"url": "heroku/python"}]
+}

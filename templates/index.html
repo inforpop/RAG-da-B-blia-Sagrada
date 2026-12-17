@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RAG da Bíblia Sagrada — Clássico x Quântico</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="{{ url_for('static', filename='js/chart.umd.min.js') }}"></script>
+</head>
+<body>
+<header class="topo">
+  <div class="topo-texto">
+    <h1>📖 RAG da Bíblia Sagrada</h1>
+    <p class="sub">Consulta por Retrieval-Augmented Generation · Computação Clássica e Computação Quântica · Python + Flask</p>
+    <div class="contatos">
+      <strong>📞 Meus Contatos:</strong> <a href="https://www.inforpop.com" target="_blank">www.inforpop.com</a><br>
+      📱 WhatsApp: <a href="https://wa.me/5521999618643" target="_blank">55 21 99961-8643</a><br>
+      ✉️ Email: <a href="mailto:inforpop@hotmail.com">inforpop@hotmail.com</a><br>
+      🔗 LinkedIn: <a href="https://www.linkedin.com/in/pedro-paulo-ribeiro-pcd-1451498/" target="_blank">Pedro Paulo Ribeiro</a>
+      (https://www.linkedin.com/in/pedro-paulo-ribeiro-pcd-1451498/)
+    </div>
+  </div>
+  <img class="topo-img" src="{{ url_for('static', filename='img/diploma.png') }}"
+       alt="Qualidade, Agilidade, Simplicidade — Diploma de Graduação em Ciência de Dados (UNINASSAU)">
+</header>
+
+<section class="kpis">
+  <div class="kpi"><span id="k-total">{{ total }}</span><small>versículos indexados</small></div>
+  <div class="kpi"><span id="k-vocab">–</span><small>termos no vocabulário</small></div>
+  <div class="kpi"><span id="k-qubits">–</span><small>qubits por estado</small></div>
+  <div class="kpi"><span>{{ 'Claude' if llm else 'Extrativo' }}</span><small>gerador de respostas</small></div>
+</section>
+
+<nav class="abas">
+  <button class="aba ativa" data-aba="classico">🖥️ Computação Clássica</button>
+  <button class="aba" data-aba="quantico">⚛️ Computação Quântica</button>
+</nav>
+
+<main>
+  <form id="form-busca" class="busca">
+    <input id="pergunta" type="text" placeholder="Pergunte à Bíblia… ex.: O que a Bíblia diz sobre o amor?" required>
+    <select id="testamento">
+      <option value="">Toda a Bíblia</option>
+      <option value="AT">Antigo Testamento</option>
+      <option value="NT">Novo Testamento</option>
+    </select>
+    <label>Top‑k <input id="k" type="number" min="1" max="20" value="5"></label>
+    <label class="so-quantico" hidden>Shots <input id="shots" type="number" min="64" max="100000" step="64" value="1024"></label>
+    <button type="submit">Consultar</button>
+  </form>
+  <div class="sugestoes">
+    <span>Sugestões:</span>
+    <button class="chip">O que a Bíblia diz sobre o amor?</button>
+    <button class="chip">Como vencer o medo e a ansiedade?</button>
+    <button class="chip">Perdão dos pecados</button>
+    <button class="chip">Paz no coração</button>
+    <button class="chip">O que é a fé?</button>
+  </div>
+
+  <section id="painel" class="painel" hidden>
+    <div class="cartao resposta">
+      <h2>💬 Resposta <small id="gerador"></small></h2>
+      <p id="texto-resposta"></p>
+      <p class="meta" id="meta"></p>
+    </div>
+    <div class="grade">
+      <div class="cartao">
+        <h2>📜 Versículos recuperados</h2>
+        <ol id="lista"></ol>
+      </div>
+      <div class="cartao">
+        <h2 id="titulo-grafico">📊 Relevância (cosseno)</h2>
+        <canvas id="grafico"></canvas>
+      </div>
+    </div>
+    <div class="grade so-quantico" hidden>
+      <div class="cartao">
+        <h2>🔄 Algoritmo de Grover</h2>
+        <p class="meta" id="grover-info"></p>
+        <canvas id="grafico-grover"></canvas>
+      </div>
+      <div class="cartao">
+        <h2>🧩 Circuito do SWAP test</h2>
+        <pre id="circuito"></pre>
+        <p class="meta" id="quantico-info"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="cartao explicacao">
+    <div class="so-classico">
+      <h2>Como funciona — Computação Clássica</h2>
+      <p><b>1. Indexação:</b> cada versículo é normalizado (sem acentos e stopwords) e vira um vetor TF‑IDF de unigramas e bigramas.
+      <b>2. Recuperação:</b> a pergunta é vetorizada e comparada a todos os versículos pela similaridade do cosseno.
+      <b>3. Geração:</b> os k melhores versículos formam o contexto; com <code>ANTHROPIC_API_KEY</code> o Claude responde citando as referências, sem a chave a resposta é extrativa.</p>
+    </div>
+    <div class="so-quantico" hidden>
+      <h2>Como funciona — Computação Quântica</h2>
+      <p><b>1. LSA:</b> os vetores TF‑IDF são reduzidos por SVD a 2ⁿ dimensões.
+      <b>2. Amplitude encoding:</b> cada vetor vira um estado de n qubits |ψ⟩ = Σ xᵢ|i⟩.
+      <b>3. SWAP test:</b> a ancila medida em |0⟩ com probabilidade ½ + ½·|⟨q|v⟩|² estima a fidelidade (similaridade quântica) a partir dos <i>shots</i>.
+      <b>4. Grover:</b> sobre os 8 melhores candidatos, o oráculo marca os de maior fidelidade e a difusão amplifica a chance de medi‑los (√N consultas em vez de N).
+      Simulação de vetor de estado em NumPy — o mesmo circuito pode ser executado em Qiskit/IBM Quantum.</p>
+    </div>
+    <p class="meta">Texto: {{ traducao }}</p>
+  </section>
+</main>
+
+<footer>© Pedro Paulo Ribeiro · <a href="https://www.inforpop.com" target="_blank">www.inforpop.com</a> · Projeto prático de Ciência de Dados</footer>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
